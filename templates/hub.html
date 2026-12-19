@@ -1,0 +1,203 @@
+﻿{% extends "base.html" %}
+{% block content %}
+
+<div class="space-y-3.5 text-[12.5px]">
+  <!-- SPLIT EDITORIAL HERO (COMPACT SCALE) -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+    <div
+      class="lg:col-span-8 bg-oceanSurface border border-oceanLine rounded-2xl p-4 md:p-5 flex flex-col justify-between gap-4">
+      <div>
+        <h1 class="font-serif text-xl md:text-2xl font-semibold text-oceanInk tracking-tight leading-snug">
+          Mulai tugas kuliah dari satu meja kerja
+        </h1>
+        <p class="text-[12px] text-oceanMuted mt-1.5 max-w-2xl leading-relaxed">
+          Format sitasi, cek jurnal, simulasi IPK, jadwal .ics, istilah, dan patungan berjalan langsung di browser.
+          Riwayat tersimpan lokal tanpa beban database.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="/sitasi"
+          class="px-3.5 py-1.5 rounded-full bg-ocean hover:bg-oceanHover text-oceanSurface text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition-transform duration-150 hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+          <i class="ri-double-quotes-r text-xs" aria-hidden="true"></i>
+          <span>Format Sitasi</span>
+        </a>
+        <a href="/nilai"
+          class="px-3 py-1.5 rounded-full bg-oceanMist border border-oceanLine text-oceanInk text-[11.5px] font-medium inline-flex items-center gap-1.5 transition-transform duration-150 hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+          <i class="ri-graduation-cap-line text-xs" aria-hidden="true"></i>
+          <span>Hitung IPK</span>
+        </a>
+        <a href="/jadwal-ics"
+          class="px-3 py-1.5 rounded-full bg-oceanMist border border-oceanLine text-oceanInk text-[11.5px] font-medium inline-flex items-center gap-1.5 transition-transform duration-150 hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+          <i class="ri-calendar-event-line text-xs" aria-hidden="true"></i>
+          <span>Export .ics</span>
+        </a>
+        <a href="/patungan"
+          class="px-3 py-1.5 rounded-full bg-oceanMist border border-oceanLine text-oceanInk text-[11.5px] font-medium inline-flex items-center gap-1.5 transition-transform duration-150 hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+          <i class="ri-wallet-3-line text-xs" aria-hidden="true"></i>
+          <span>Patungan</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- SIDE SNAPSHOT -->
+    <aside aria-label="Ringkasan sesi"
+      class="lg:col-span-4 bg-oceanMist border border-oceanLine rounded-2xl p-4 md:p-5 flex flex-col justify-between gap-3.5">
+      <div>
+        <div class="text-[10.5px] font-mono text-oceanMuted">Waktu lokal aktif</div>
+        <div id="hub-clock" class="mt-0.5 font-serif text-lg md:text-xl font-semibold text-oceanInk tabular-nums">WIB
+        </div>
+        <div id="hub-date" class="text-[11px] text-oceanMuted mt-0.5"></div>
+      </div>
+
+      <dl class="grid grid-cols-2 gap-3 pt-3 border-t border-oceanLine">
+        <div>
+          <dt class="text-[11px] text-oceanMuted">Modul siap</dt>
+          <dd class="text-sm font-semibold text-oceanInk tabular-nums mt-0.5">{{ nav_items|length - 1 }}</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] text-oceanMuted">Riwayat lokal</dt>
+          <dd id="hub-hist-count" class="text-sm font-semibold text-ocean tabular-nums mt-0.5">0</dd>
+        </div>
+      </dl>
+    </aside>
+  </section>
+
+  <!-- 3-TRACK WORKFLOW STRIP -->
+  <section aria-label="Kelompok fitur" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+    <a href="/jurnal"
+      class="group bg-oceanSurface border border-oceanLine rounded-xl p-3.5 flex items-start justify-between gap-3 transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+      <div class="min-w-0">
+        <div class="text-[12.5px] font-semibold text-oceanInk">Riset &amp; Referensi</div>
+        <p class="text-[11px] text-oceanMuted mt-0.5">Sitasi, jurnal, bersih ref, dan konversi Bib/RIS.</p>
+      </div>
+      <i class="ri-arrow-right-up-line text-sm text-oceanMuted group-hover:text-ocean transition-opacity motion-reduce:transition-none shrink-0"
+        aria-hidden="true"></i>
+    </a>
+
+    <a href="/hitung-mundur"
+      class="group bg-oceanSurface border border-oceanLine rounded-xl p-3.5 flex items-start justify-between gap-3 transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+      <div class="min-w-0">
+        <div class="text-[12.5px] font-semibold text-oceanInk">Akademik &amp; Jadwal</div>
+        <p class="text-[11px] text-oceanMuted mt-0.5">Nilai/IPK, jadwal .ics, countdown, dan kalender kampus.</p>
+      </div>
+      <i class="ri-arrow-right-up-line text-sm text-oceanMuted group-hover:text-foam transition-opacity motion-reduce:transition-none shrink-0"
+        aria-hidden="true"></i>
+    </a>
+
+    <a href="/glosarium"
+      class="group bg-oceanSurface border border-oceanLine rounded-xl p-3.5 flex items-start justify-between gap-3 transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+      <div class="min-w-0">
+        <div class="text-[12.5px] font-semibold text-oceanInk">Bahasa &amp; Keuangan</div>
+        <p class="text-[11px] text-oceanMuted mt-0.5">Glosarium, padanan istilah, presentasi, dan patungan.</p>
+      </div>
+      <i class="ri-arrow-right-up-line text-sm text-oceanMuted group-hover:text-reef transition-opacity motion-reduce:transition-none shrink-0"
+        aria-hidden="true"></i>
+    </a>
+  </section>
+
+  <!-- LOGBOOK TABLE -->
+  <section class="bg-oceanSurface border border-oceanLine rounded-2xl p-4 md:p-5">
+    <div class="flex items-center justify-between gap-2.5 pb-2.5 border-b border-oceanLine">
+      <h2 class="font-serif text-base md:text-lg font-semibold text-oceanInk">Aktivitas terakhir</h2>
+      <button type="button" id="btn-clear-hub"
+        class="px-3 py-1 rounded-full bg-oceanMist border border-oceanLine text-[11px] font-medium text-oceanInk transition-transform duration-150 active:scale-95 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+        Bersihkan
+      </button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-[11.5px]">
+        <thead class="text-oceanMuted border-b border-oceanLine">
+          <tr>
+            <th class="py-2 pr-2.5 font-medium">Fitur</th>
+            <th class="py-2 px-2.5 font-medium">Ringkasan</th>
+            <th class="py-2 pl-2.5 font-medium text-right">Tanggal</th>
+          </tr>
+        </thead>
+        <tbody id="hub-recent" class="divide-y divide-oceanLine/60 text-oceanInk"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const clockEl = document.getElementById("hub-clock");
+    const dateEl = document.getElementById("hub-date");
+    const countEl = document.getElementById("hub-hist-count");
+    const bodyEl = document.getElementById("hub-recent");
+    const clearBtn = document.getElementById("btn-clear-hub");
+    const tzMap = { WIB: "Asia/Jakarta", WITA: "Asia/Makassar", WIT: "Asia/Jayapura" };
+    const routes = [
+      "/sitasi", "/jurnal", "/bersih-ref", "/konversi-bib",
+      "/nilai", "/jadwal-ics", "/hitung-mundur", "/kalender-kampus",
+      "/glosarium", "/padanan", "/presentasi", "/patungan"
+    ];
+
+    function esc(val) {
+      return String(val ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function updateClock() {
+      const code = window.AveliaStorage?.getTz?.() || "WIB";
+      const zone = tzMap[code] || "Asia/Jakarta";
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("id-ID", {
+        timeZone: zone,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      const dateStr = now.toLocaleDateString("id-ID", {
+        timeZone: zone,
+        weekday: "long",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+      if (clockEl) clockEl.textContent = `${code} ${timeStr}`;
+      if (dateEl) dateEl.textContent = dateStr;
+    }
+
+    function renderRecent() {
+      const merged = [];
+      for (const r of routes) {
+        const items = window.AveliaStorage?.getHistory?.(r) || [];
+        for (const item of items) merged.push({ route: r, ...item });
+      }
+      merged.sort((a, b) => (b.at || "").localeCompare(a.at || ""));
+      if (countEl) countEl.textContent = String(merged.length);
+      if (!bodyEl) return;
+
+      bodyEl.innerHTML = merged.length
+        ? merged.slice(0, 6).map(it => {
+          const summary = it.title || it.term || it.label || it.query || it.preview || "-";
+          return `
+            <tr>
+              <td class="py-2 pr-2.5 font-mono text-[10.5px] font-medium text-ocean whitespace-nowrap">
+                <a href="${esc(it.route)}" class="hover:underline">${esc(it.route)}</a>
+              </td>
+              <td class="py-2 px-2.5 truncate max-w-[160px] sm:max-w-[300px]">${esc(summary)}</td>
+              <td class="py-2 pl-2.5 text-right font-mono text-[10.5px] text-oceanMuted tabular-nums whitespace-nowrap">${esc((it.at || "").slice(0, 10))}</td>
+            </tr>
+          `;
+        }).join("")
+        : `<tr><td colspan="3" class="py-4 text-center text-[11.5px] text-oceanMuted">Belum ada aktivitas tersimpan.</td></tr>`;
+    }
+
+    clearBtn?.addEventListener("click", () => {
+      routes.forEach(r => window.AveliaStorage?.clearHistory?.(r));
+      renderRecent();
+    });
+
+    window.addEventListener("avelia:tz-change", updateClock);
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderRecent();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,291 @@
+﻿{% extends "base.html" %}
+{% block content %}
+
+<div class="space-y-4 text-[13px] overflow-x-clip">
+  <!-- HEADER + FORM -->
+  <section class="bg-oceanSurface border border-oceanLine rounded-2xl p-4 md:p-5">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-3.5 border-b border-oceanLine">
+      <div>
+        <h1 class="font-serif text-xl md:text-2xl font-semibold text-oceanInk tracking-tight">
+          Simulator Nilai &amp; IPK
+        </h1>
+        <p class="text-xs text-oceanMuted mt-1">
+          Hitung proyeksi IPS dari daftar SKS &amp; bobot serta nilai minimal UAS agar mencapai target.
+        </p>
+      </div>
+      <div class="flex items-center gap-1.5 text-[11px] font-mono text-oceanMuted shrink-0">
+        <span class="px-2 py-0.5 rounded-full bg-oceanSoft text-ocean font-medium">IPS / UAS</span>
+        <span class="px-2 py-0.5 rounded-full bg-oceanMist border border-oceanLine">Stateless</span>
+      </div>
+    </div>
+
+    <form id="nilai-form" class="mt-3.5 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <label class="text-xs font-medium text-oceanInk">
+          Nilai Berjalan (0–100)
+          <input id="cur-score" type="number" step="0.1" min="0" max="100" value="72"
+                 class="mt-1 w-full rounded-xl bg-oceanBg border border-oceanLine px-3 py-2 text-xs md:text-[13px] font-mono text-oceanInk focus:outline-none focus:border-ocean">
+        </label>
+        <label class="text-xs font-medium text-oceanInk">
+          Bobot Nilai Berjalan (0–0.95)
+          <input id="cur-weight" type="number" step="0.05" min="0" max="0.95" value="0.6"
+                 class="mt-1 w-full rounded-xl bg-oceanBg border border-oceanLine px-3 py-2 text-xs md:text-[13px] font-mono text-oceanInk focus:outline-none focus:border-ocean">
+        </label>
+        <label class="text-xs font-medium text-oceanInk">
+          Target Nilai Akhir
+          <input id="target-score" type="number" step="0.1" min="0" max="100" value="80"
+                 class="mt-1 w-full rounded-xl bg-oceanBg border border-oceanLine px-3 py-2 text-xs md:text-[13px] font-mono text-oceanInk focus:outline-none focus:border-ocean">
+        </label>
+      </div>
+
+      <label class="text-xs font-medium text-oceanInk block">
+        Daftar Mata Kuliah (format per baris: <code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-oceanMist border border-oceanLine">Nama MK, SKS, Bobot</code>)
+        <textarea id="courses-input" rows="4"
+                  class="mt-1 w-full rounded-xl bg-oceanBg border border-oceanLine p-3 text-xs md:text-[13px] font-mono text-oceanInk focus:outline-none focus:border-ocean">Basis Data, 3, 3.75
+Struktur Data, 3, 3.5
+Kalkulus, 2, 3.0</textarea>
+      </label>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="submit" id="nilai-submit"
+                class="px-4 py-2 rounded-xl bg-ocean hover:bg-oceanHover text-oceanSurface text-xs font-semibold inline-flex items-center gap-1.5 transition-transform duration-150 active:scale-95 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+          <i class="ri-calculator-line text-sm" aria-hidden="true"></i>
+          <span>Hitung Proyeksi</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- STATUS -->
+  <div id="nilai-status"
+       class="hidden px-4 py-2.5 rounded-xl bg-oceanMist border border-oceanLine text-xs text-oceanInk flex items-center gap-2">
+    <i id="nilai-status-icon" class="ri-loader-4-line text-ocean animate-spin motion-reduce:animate-none" aria-hidden="true"></i>
+    <span id="nilai-status-text">Menghitung IPS &amp; target UAS...</span>
+  </div>
+
+  <!-- RESULT CARDS -->
+  <section id="nilai-panel" class="hidden bg-oceanSurface border border-oceanLine rounded-2xl p-4 md:p-5 space-y-3">
+    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-oceanLine">
+      <h2 class="text-xs font-semibold text-oceanInk">Ringkasan Proyeksi</h2>
+      <span id="nilai-source-badge" class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-oceanSoft text-ocean"></span>
+    </div>
+    <div id="nilai-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+  </section>
+
+  <!-- LOCAL HISTORY -->
+  <section class="bg-oceanSurface border border-oceanLine rounded-2xl p-4 md:p-5">
+    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-oceanLine">
+      <div>
+        <h2 class="text-xs font-semibold text-oceanInk">Riwayat Simulasi Lokal</h2>
+        <p class="text-[11px] text-oceanMuted">Klik item untuk memuat ulang parameter simulasi.</p>
+      </div>
+      <button type="button" id="nilai-clear"
+              class="px-3 py-1 rounded-full bg-oceanMist hover:bg-oceanSoft border border-oceanLine text-[11px] font-medium text-oceanInk transition-opacity duration-150 motion-reduce:transition-none">
+        Bersihkan
+      </button>
+    </div>
+    <ul id="nilai-history" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const form = document.getElementById("nilai-form");
+  const submitBtn = document.getElementById("nilai-submit");
+  const panel = document.getElementById("nilai-panel");
+  const badge = document.getElementById("nilai-source-badge");
+  const cards = document.getElementById("nilai-cards");
+  const status = document.getElementById("nilai-status");
+  const statusIcon = document.getElementById("nilai-status-icon");
+  const statusText = document.getElementById("nilai-status-text");
+  const histEl = document.getElementById("nilai-history");
+  const clearBtn = document.getElementById("nilai-clear");
+
+  function esc(val) {
+    return String(val ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  function setStatus(msg, { loading = false, error = false } = {}) {
+    status.classList.remove("hidden");
+    status.classList.toggle("border-oceanLine", !error);
+    status.classList.toggle("border-red-300", error);
+    statusIcon.className = loading
+      ? "ri-loader-4-line text-ocean animate-spin motion-reduce:animate-none"
+      : error
+        ? "ri-error-warning-line text-red-600"
+        : "ri-information-line text-ocean";
+    statusText.textContent = msg;
+  }
+
+  function hideStatus() {
+    status.classList.add("hidden");
+  }
+
+  function parseCourses(raw) {
+    return raw.split("\n")
+      .map(line => line.trim())
+      .filter(Boolean)
+      .map(line => {
+        const [name, sks, grade_point] = line.split(",").map(s => s.trim());
+        return {
+          name: name || "MK",
+          sks: Number(sks || 0),
+          grade_point: Number(grade_point || 0)
+        };
+      });
+  }
+
+  function computeLocalGrade(payload) {
+    const courses = payload.courses || [];
+    const totalSks = courses.reduce((acc, c) => acc + (Number.isFinite(c.sks) ? c.sks : 0), 0);
+    const totalPoints = courses.reduce(
+      (acc, c) => acc + ((Number.isFinite(c.sks) ? c.sks : 0) * (Number.isFinite(c.grade_point) ? c.grade_point : 0)),
+      0
+    );
+    const ipsProjected = totalSks > 0 ? Number((totalPoints / totalSks).toFixed(2)) : 0;
+
+    const finalWeight = Math.max(0.05, 1 - payload.current_weight);
+    const rawNeeded = (payload.target_score - (payload.current_score * payload.current_weight)) / finalWeight;
+    const neededFinal = Number(rawNeeded.toFixed(1));
+    const achievable = rawNeeded >= 0 && rawNeeded <= 100;
+
+    return {
+      total_sks: totalSks,
+      ips_projected: ipsProjected,
+      needed_final_score: neededFinal,
+      achievable
+    };
+  }
+
+  function renderCards(d, sourceLabel) {
+    const achievable = Boolean(d.achievable);
+    cards.innerHTML = `
+      <div class="p-3.5 rounded-xl bg-oceanBg border border-oceanLine">
+        <div class="text-[11px] text-oceanMuted">Proyeksi IPS (${esc(d.total_sks ?? 0)} SKS)</div>
+        <div class="text-2xl font-semibold font-mono text-oceanInk mt-1 tabular-nums">${esc(d.ips_projected ?? "-")}</div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-oceanBg border border-oceanLine">
+        <div class="text-[11px] text-oceanMuted">Nilai Minimal UAS</div>
+        <div class="text-2xl font-semibold font-mono text-ocean mt-1 tabular-nums">${esc(d.needed_final_score ?? "-")}</div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-oceanBg border border-oceanLine">
+        <div class="text-[11px] text-oceanMuted">Status Target</div>
+        <div class="text-xs font-semibold mt-2 ${achievable ? "text-emerald-700" : "text-amber-700"}">
+          ${achievable ? "Masih tercapai (0–100)" : "Perlu penyesuaian target"}
+        </div>
+      </div>
+    `;
+    badge.textContent = sourceLabel;
+    panel.classList.remove("hidden");
+  }
+
+  function renderHistory() {
+    const items = window.AveliaStorage?.getHistory?.("/nilai") || [];
+    if (!items.length) {
+      histEl.innerHTML = `<li class="sm:col-span-2 lg:col-span-3 py-3 text-center text-[11.5px] text-oceanMuted bg-oceanBg border border-oceanLine/70 rounded-xl">Belum ada simulasi nilai di browser ini.</li>`;
+      return;
+    }
+
+    histEl.innerHTML = items.slice(0, 9).map(it => {
+      const ips = esc(it.ips ?? "-");
+      const needed = esc(it.needed_final ?? "-");
+      const curScore = esc(it.current_score ?? 72);
+      const curWeight = esc(it.current_weight ?? 0.6);
+      const targetScore = esc(it.target_score ?? 80);
+      const coursesRaw = esc(it.courses_raw || "");
+      const date = esc((it.at || "").slice(0, 10));
+      return `
+        <li>
+          <button type="button"
+                  data-cur-score="${curScore}" data-cur-weight="${curWeight}" data-target-score="${targetScore}" data-courses="${coursesRaw}"
+                  class="av-nilai-hist w-full px-3 py-2 rounded-xl bg-oceanBg hover:bg-oceanMist border border-oceanLine flex items-center justify-between gap-2 text-left transition-opacity duration-150 motion-reduce:transition-none">
+            <span class="min-w-0">
+              <span class="block font-medium text-oceanInk truncate">IPS ${ips} · UAS min ${needed}</span>
+              <span class="block font-mono text-[10px] text-oceanMuted truncate">Target ${targetScore} · Bobot ${curWeight}</span>
+            </span>
+            <span class="font-mono text-[10px] text-oceanMuted shrink-0">${date}</span>
+          </button>
+        </li>
+      `;
+    }).join("");
+
+    histEl.querySelectorAll(".av-nilai-hist").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("cur-score").value = btn.dataset.curScore || "72";
+        document.getElementById("cur-weight").value = btn.dataset.curWeight || "0.6";
+        document.getElementById("target-score").value = btn.dataset.targetScore || "80";
+        if (btn.dataset.courses) {
+          document.getElementById("courses-input").value = btn.dataset.courses;
+        }
+        form.requestSubmit();
+      });
+    });
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const coursesRaw = document.getElementById("courses-input").value;
+    const payload = {
+      current_score: Number(document.getElementById("cur-score").value || 0),
+      current_weight: Number(document.getElementById("cur-weight").value || 0.6),
+      target_score: Number(document.getElementById("target-score").value || 75),
+      courses: parseCourses(coursesRaw)
+    };
+
+    submitBtn.disabled = true;
+    setStatus("Menghitung IPS & target UAS...", { loading: true });
+    panel.classList.add("hidden");
+
+    try {
+      const res = await window.AveliaRunner.postJson("/api/waktu/nilai", payload);
+      let d = null;
+      let sourceLabel = "API";
+
+      if (!res?.ok) {
+        d = computeLocalGrade(payload);
+        sourceLabel = "Kalkulator Lokal";
+        setStatus("Error API: " + (res?.error || "Gagal menghitung") + "; menampilkan hasil lokal.", { error: true });
+      } else {
+        const rawData = res.data || res;
+        if (rawData.status === "shell_ready" || rawData.ips_projected === undefined) {
+          d = computeLocalGrade(payload);
+          sourceLabel = "Kalkulator Lokal";
+          setStatus("Endpoint nilai masih shell_ready; menampilkan proyeksi lokal.");
+        } else {
+          d = rawData;
+          hideStatus();
+        }
+      }
+
+      renderCards(d, sourceLabel);
+      window.AveliaStorage?.pushHistory?.("/nilai", {
+        ips: d.ips_projected,
+        needed_final: d.needed_final_score,
+        current_score: payload.current_score,
+        current_weight: payload.current_weight,
+        target_score: payload.target_score,
+        courses_raw: coursesRaw.slice(0, 500)
+      });
+      renderHistory();
+    } catch (err) {
+      const d = computeLocalGrade(payload);
+      renderCards(d, "Kalkulator Lokal");
+      setStatus("Koneksi gagal (" + (err?.message || "network") + "); menampilkan hasil lokal.", { error: true });
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  clearBtn?.addEventListener("click", () => {
+    window.AveliaStorage?.clearHistory?.("/nilai");
+    renderHistory();
+  });
+
+  renderHistory();
+})();
+</script>
+{% endblock %}

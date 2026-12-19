@@ -1,0 +1,127 @@
+﻿:root {
+  --av-canvas: #F4F2EE;       /* soft warm linen */
+  --av-surface: #FFFFFF;      /* clean card */
+  --av-surface-soft: #FAF9F6; /* subtle rail/panel */
+  --av-border: #E6E2DA;       /* soft hairline */
+  --av-ink: #1F2933;          /* crisp dark slate */
+  --av-muted: #616E7C;        /* secondary text */
+  --av-primary: #4A7C6F;      /* soft sage teal */
+  --av-primary-hover: #3B665B;
+  --av-primary-soft: #E6F0EC; /* soft sage tint */
+  --av-accent: #C97A63;       /* muted terracotta */
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background: var(--av-canvas);
+  color: var(--av-ink);
+  overflow-x: clip;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13.5px;
+}
+
+.av-shell {
+  display: flex;
+  min-height: 100dvh;
+  width: 100%;
+}
+
+.av-rail {
+  width: 60px;
+  flex: 0 0 60px;
+  background: var(--av-surface-soft);
+  border-right: 1px solid var(--av-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+
+.av-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 16px 20px;
+}
+
+.av-card {
+  background: var(--av-surface);
+  border: 1px solid var(--av-border);
+  border-radius: 14px;
+}
+
+.av-rail-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--av-muted);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.av-rail-btn:hover {
+  background: var(--av-canvas);
+  color: var(--av-ink);
+}
+
+.av-rail-active {
+  background: var(--av-primary-soft);
+  color: var(--av-primary);
+  font-weight: 600;
+}
+
+.av-btn {
+  background: var(--av-primary);
+  color: #FFFFFF;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.av-btn:hover {
+  background: var(--av-primary-hover);
+}
+
+.av-btn:active {
+  transform: translateY(1px);
+}
+
+.av-drawer {
+  transform: translateX(-100%);
+  transition: transform 180ms ease;
+}
+
+.av-drawer.is-open {
+  transform: translateX(0);
+}
+
+:is(a, button, select, input, textarea):focus-visible {
+  outline: 2px solid var(--av-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .av-rail {
+    display: none;
+  }
+  .av-main {
+    padding: 12px 12px 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av-rail-btn, .av-btn, .av-drawer {
+    transition: none;
+  }
+}

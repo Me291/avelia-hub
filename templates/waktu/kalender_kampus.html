@@ -1,0 +1,259 @@
+﻿{% extends "base.html" %}
+{% block content %}
+
+<div class="space-y-4 text-[13px] overflow-x-clip">
+  <!-- HEADER + FORM -->
+  <section class="bg-oceanSurface border border-oceanLine rounded-2xl p-4 md:p-5">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-3.5 border-b border-oceanLine">
+      <div>
+        <h1 class="font-serif text-xl md:text-2xl font-semibold text-oceanInk tracking-tight">
+          Overlay Kalender Kampus
+        </h1>
+        <p class="text-xs text-oceanMuted mt-1">
+          Cek potensi bentrok antara tanggal tenggat tugas/ujian dengan hari libur nasional.
+        </p>
+      </div>
+      <div class="flex items-center gap-1.5 text-[11px] font-mono text-oceanMuted shrink-0">
+        <span class="px-2 py-0.5 rounded-full bg-oceanSoft text-ocean font-medium">Overlay</span>
+        <span class="px-2 py-0.5 rounded-full bg-oceanMist border border-oceanLine">Stateless</span>
+      </div>
+    </div>
+
+    <div class="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
+      <span class="text-oceanMuted mr-0.5">Contoh cepat:</span>
+      <button type="button" data-sample="2026-05-01, 2026-08-17, 2026-12-25"
+        class="av-kal-chip px-2.5 py-1 rounded-full bg-oceanMist hover:bg-oceanSoft border border-oceanLine text-oceanInk font-mono text-[10.5px] transition-opacity duration-150 motion-reduce:transition-none">
+        Libur Nasional 2026
+      </button>
+      <button type="button" data-sample="2026-12-21, 2026-12-25, 2026-12-28"
+        class="av-kal-chip px-2.5 py-1 rounded-full bg-oceanMist hover:bg-oceanSoft border border-oceanLine text-oceanInk font-mono text-[10.5px] transition-opacity duration-150 motion-reduce:transition-none">
+        Akhir Tahun 2026
+      </button>
+    </div>
+
+    <form id="kalender-form" class="mt-3 space-y-3">
+      <label class="text-xs font-medium text-oceanInk block">
+        Daftar Tanggal Deadline (pisahkan dengan koma atau baris baru, format <span class="font-mono">YYYY-MM-DD</span>)
+        <textarea id="deadlines-input" rows="4" required
+          class="mt-1 w-full rounded-xl bg-oceanBg border border-oceanLine p-3 text-xs md:text-[13px] font-mono text-oceanInk focus:outline-none focus:border-ocean">2026-05-01, 2026-08-17, 2026-12-25</textarea>
+      </label>
+      <button type="submit" id="kalender-submit"
+        class="px-4 py-2 rounded-xl bg-ocean hover:bg-oceanHover text-oceanSurface text-xs font-semibold inline-flex items-center gap-1.5 transition-transform duration-150 active:scale-95 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+        <i class="ri-calendar-check-line text-sm" aria-hidden="true"></i>
+        <span>Cek Bentrok</span>
+      </button>
+    </form>
+  </section>
+
+  <!-- STATUS -->
+  <div id="kalender-status"
+    class="hidden px-4 py-2.5 rounded-xl bg-oceanMist border border-oceanLine text-xs text-oceanInk flex items-center gap-2">
+    <i id="kalender-status-icon" class="ri-loader-4-line text-ocean animate-spin motion-reduce:animate-none"
+      aria-hidden="true"></i>
+    <span id="kalender-status-text">Memeriksa overlay kalender...</span>
+  </div>
+
+  <!-- RESULT -->
+  <section id="kalender-panel" class="hidden bg-oceanSurface border border-oceanLine rounded-2xl p-4 md:p-5 space-y-3">
+    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-oceanLine">
+      <div class="flex items-center gap-2">
+        <h2 class="text-xs font-semibold text-oceanInk">Hasil Pemeriksaan</h2>
+        <span id="kalender-source-badge"
+          class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-oceanSoft text-ocean"></span>
+      </div>
+      <span id="kalender-summary" class="font-mono text-[11px] text-oceanMuted tabular-nums"></span>
+    </div>
+    <div id="kalender-result" class="space-y-2"></div>
+  </section>
+
+  <!-- LOCAL HISTORY -->
+  <section class="bg-oceanSurface border border-oceanLine rounded-2xl p-4 md:p-5">
+    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-oceanLine">
+      <div>
+        <h2 class="text-xs font-semibold text-oceanInk">Riwayat Pengecekan Lokal</h2>
+        <p class="text-[11px] text-oceanMuted">Klik item untuk memuat ulang daftar deadline.</p>
+      </div>
+      <button type="button" id="kalender-clear"
+        class="px-3 py-1 rounded-full bg-oceanMist hover:bg-oceanSoft border border-oceanLine text-[11px] font-medium text-oceanInk transition-opacity duration-150 motion-reduce:transition-none">
+        Bersihkan
+      </button>
+    </div>
+    <ul id="kalender-history" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const form = document.getElementById("kalender-form");
+    const inp = document.getElementById("deadlines-input");
+    const submitBtn = document.getElementById("kalender-submit");
+    const panel = document.getElementById("kalender-panel");
+    const badge = document.getElementById("kalender-source-badge");
+    const summaryEl = document.getElementById("kalender-summary");
+    const result = document.getElementById("kalender-result");
+    const status = document.getElementById("kalender-status");
+    const statusIcon = document.getElementById("kalender-status-icon");
+    const statusText = document.getElementById("kalender-status-text");
+    const histEl = document.getElementById("kalender-history");
+    const clearBtn = document.getElementById("kalender-clear");
+
+    // Daftar libur nasional bawaan (fallback bila endpoint belum terhubung)
+    const fallbackHolidays = {
+      "2026-01-01": "Tahun Baru 2026 Masehi",
+      "2026-05-01": "Hari Buruh Internasional",
+      "2026-06-01": "Hari Lahir Pancasila",
+      "2026-08-17": "Hari Kemerdekaan RI",
+      "2026-12-25": "Hari Natal"
+    };
+
+    function esc(val) {
+      return String(val ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function setStatus(msg, { loading = false, error = false } = {}) {
+      status.classList.remove("hidden");
+      status.classList.toggle("border-oceanLine", !error);
+      status.classList.toggle("border-red-300", error);
+      statusIcon.className = loading
+        ? "ri-loader-4-line text-ocean animate-spin motion-reduce:animate-none"
+        : error
+          ? "ri-error-warning-line text-red-600"
+          : "ri-information-line text-ocean";
+      statusText.textContent = msg;
+    }
+
+    function hideStatus() {
+      status.classList.add("hidden");
+    }
+
+    function checkLocalConflicts(deadlines) {
+      return deadlines
+        .filter(d => Object.prototype.hasOwnProperty.call(fallbackHolidays, d))
+        .map(d => ({ date: d, holiday: fallbackHolidays[d] }));
+    }
+
+    function renderConflicts(conflicts, totalDeadlines, sourceLabel) {
+      result.innerHTML = conflicts.length
+        ? conflicts.map(c => `
+          <div class="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-center justify-between gap-3">
+            <span class="font-mono font-semibold shrink-0">${esc(c.date)}</span>
+            <span class="text-right">${esc(c.holiday)}</span>
+          </div>
+        `).join("")
+        : `<div class="px-4 py-3 rounded-xl bg-oceanMist border border-oceanLine text-xs text-oceanInk">
+           Tidak ada bentrok dengan hari libur bawaan pada daftar tanggal tersebut.
+         </div>`;
+
+      badge.textContent = sourceLabel;
+      summaryEl.textContent = `${conflicts.length} bentrok / ${totalDeadlines} tanggal`;
+      panel.classList.remove("hidden");
+    }
+
+    function renderHistory() {
+      const items = window.AveliaStorage?.getHistory?.("/kalender-kampus") || [];
+      if (!items.length) {
+        histEl.innerHTML = `<li class="sm:col-span-2 lg:col-span-3 py-3 text-center text-[11.5px] text-oceanMuted bg-oceanBg border border-oceanLine/70 rounded-xl">Belum ada riwayat pengecekan di browser ini.</li>`;
+        return;
+      }
+
+      histEl.innerHTML = items.slice(0, 9).map(it => {
+        const count = esc(it.count ?? 0);
+        const conflicts = esc(it.conflicts ?? 0);
+        const raw = esc(it.raw || "");
+        const date = esc((it.at || "").slice(0, 10));
+        return `
+        <li>
+          <button type="button" data-raw="${raw}"
+                  class="av-kal-hist w-full px-3 py-2 rounded-xl bg-oceanBg hover:bg-oceanMist border border-oceanLine flex items-center justify-between gap-2 text-left transition-opacity duration-150 motion-reduce:transition-none">
+            <span class="min-w-0">
+              <span class="block font-medium text-oceanInk truncate">${count} tanggal · ${conflicts} bentrok</span>
+              <span class="block font-mono text-[10px] text-oceanMuted truncate">${raw || "-"}</span>
+            </span>
+            <span class="font-mono text-[10px] text-oceanMuted shrink-0">${date}</span>
+          </button>
+        </li>
+      `;
+      }).join("");
+
+      histEl.querySelectorAll(".av-kal-hist").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const raw = btn.dataset.raw || "";
+          if (!raw) return;
+          inp.value = raw;
+          form.requestSubmit();
+        });
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawText = inp.value.trim();
+      const deadlines = rawText
+        .split(/[\s,]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      if (!deadlines.length) return;
+
+      submitBtn.disabled = true;
+      setStatus("Memeriksa overlay kalender...", { loading: true });
+      panel.classList.add("hidden");
+
+      try {
+        const res = await window.AveliaRunner.postJson("/api/waktu/kalender-kampus", {
+          mode: "overlay",
+          deadlines
+        });
+
+        if (!res?.ok) {
+          const localConflicts = checkLocalConflicts(deadlines);
+          renderConflicts(localConflicts, deadlines.length, "Kalender Lokal");
+          setStatus("Error API: " + (res?.error || "Gagal memeriksa") + "; menampilkan cek lokal.", { error: true });
+          return;
+        }
+
+        const d = res.data || res;
+        if (d.status === "shell_ready" || !Array.isArray(d.conflicts)) {
+          const localConflicts = checkLocalConflicts(deadlines);
+          renderConflicts(localConflicts, deadlines.length, "Kalender Lokal");
+          setStatus("Endpoint kalender-kampus masih shell_ready; menampilkan cek libur lokal.");
+        } else {
+          renderConflicts(d.conflicts, deadlines.length, "API");
+          hideStatus();
+        }
+
+        const conflictCount = Array.isArray(d.conflicts) ? d.conflicts.length : checkLocalConflicts(deadlines).length;
+        window.AveliaStorage?.pushHistory?.("/kalender-kampus", {
+          count: deadlines.length,
+          conflicts: conflictCount,
+          raw: rawText.slice(0, 500)
+        });
+        renderHistory();
+      } catch (err) {
+        const localConflicts = checkLocalConflicts(deadlines);
+        renderConflicts(localConflicts, deadlines.length, "Kalender Lokal");
+        setStatus("Koneksi gagal (" + (err?.message || "network") + "); menampilkan cek lokal.", { error: true });
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.querySelectorAll(".av-kal-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        inp.value = chip.dataset.sample || "";
+        form.requestSubmit();
+      });
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      window.AveliaStorage?.clearHistory?.("/kalender-kampus");
+      renderHistory();
+    });
+
+    renderHistory();
+  })();
+</script>
+{% endblock %}

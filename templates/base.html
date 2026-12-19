@@ -1,0 +1,395 @@
+﻿<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ title or "Avelia" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            oceanBg: "#EEF6F9",
+            oceanSurface: "#FFFFFF",
+            oceanMist: "#E1EFF5",
+            oceanInk: "#0F293A",
+            oceanMuted: "#4B6B7F",
+            oceanLine: "#C8DCE6",
+            ocean: "#1B6B93",
+            oceanHover: "#145474",
+            oceanSoft: "#D9EEF7",
+            reef: "#2A8C82",
+            reefSoft: "#DDF2EF",
+            foam: "#4FA3C7",
+            foamSoft: "#E6F4FA"
+          },
+          fontFamily: {
+            sans: ["Outfit", "system-ui", "-apple-system", "sans-serif"],
+            mono: ["IBM Plex Mono", "ui-monospace", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+
+<body
+  class="m-0 min-h-dvh w-full bg-oceanBg text-oceanInk font-sans text-[14px] leading-relaxed antialiased overflow-x-clip pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-10 selection:bg-oceanSoft selection:text-ocean">
+
+  {% set icon_map = {
+  "/": "ri-compass-3-line",
+  "/sitasi": "ri-double-quotes-r",
+  "/jurnal": "ri-book-open-line",
+  "/bersih-ref": "ri-sparkling-line",
+  "/konversi-bib": "ri-file-transfer-line",
+  "/nilai": "ri-graduation-cap-line",
+  "/jadwal-ics": "ri-calendar-event-line",
+  "/hitung-mundur": "ri-timer-line",
+  "/kalender-kampus": "ri-calendar-check-line",
+  "/glosarium": "ri-translate-2",
+  "/padanan": "ri-swap-line",
+  "/presentasi": "ri-slideshow-line",
+  "/patungan": "ri-wallet-3-line"
+  } %}
+
+  {% set group_styles = {
+  "riset": "bg-oceanSoft text-ocean",
+  "waktu": "bg-foamSoft text-oceanHover",
+  "istilah": "bg-reefSoft text-reef",
+  "keuangan": "bg-oceanMist text-oceanInk"
+  } %}
+
+  <!-- TOP OCEAN BAR (FLUSH TOP, NO EXTRA VERTICAL GAP) -->
+  <header class="sticky top-0 inset-x-0 z-30 bg-oceanSurface/95 backdrop-blur-sm border-b border-oceanLine">
+    <div class="w-full px-4 md:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="/"
+          class="flex items-center gap-2 shrink-0 rounded-xl pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+          <span class="w-8 h-8 rounded-lg bg-ocean text-oceanSurface grid place-items-center">
+            <i class="ri-compass-3-fill text-base" aria-hidden="true"></i>
+          </span>
+          <span class="text-[17px] font-semibold tracking-tight text-oceanInk leading-none">Avelia</span>
+        </a>
+
+        <button type="button" id="av-shelf-toggle" aria-expanded="false" aria-controls="av-module-shelf"
+          class="h-8 px-3 rounded-lg bg-oceanMist border border-oceanLine text-xs font-semibold text-oceanInk inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-transform duration-150 hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+          <i class="ri-layout-grid-2-line text-sm text-ocean" aria-hidden="true"></i>
+          <span>Katalog Modul</span>
+          <span
+            class="hidden md:inline-block px-1.5 py-0.5 rounded bg-oceanSurface border border-oceanLine text-[10px] font-mono text-oceanMuted leading-none">
+            {{ nav_items|length }}
+          </span>
+        </button>
+
+        <button type="button" id="av-palette-open"
+          class="hidden lg:inline-flex h-8 px-3 rounded-lg bg-oceanSurface border border-oceanLine text-xs text-oceanMuted items-center gap-2 whitespace-nowrap shrink-0 hover:text-oceanInk focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+          <i class="ri-search-line text-sm" aria-hidden="true"></i>
+          <span>Cari fitur...</span>
+          <kbd
+            class="px-1.5 py-0.5 rounded bg-oceanMist border border-oceanLine text-[10px] font-mono text-oceanInk leading-none">Ctrl
+            K</kbd>
+        </button>
+      </div>
+
+      <nav aria-label="Jalur utama" class="hidden 2xl:flex items-center gap-1 text-xs">
+        {% set quick_routes = ["/", "/sitasi", "/jurnal", "/nilai", "/jadwal-ics", "/glosarium", "/patungan"] %}
+        {% for item in nav_items if item.href in quick_routes %}
+        <a href="{{ item.href }}"
+          class="px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean {{ 'bg-ocean text-oceanSurface font-semibold' if item.href == active_href else 'text-oceanMuted hover:bg-oceanMist hover:text-oceanInk' }}">
+          <i class="{{ icon_map.get(item.href, 'ri-folder-line') }} text-sm" aria-hidden="true"></i>
+          <span>{{ item.label }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div
+          class="hidden sm:flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-oceanMist border border-oceanLine text-xs font-mono text-oceanInk tabular-nums whitespace-nowrap">
+          <i class="ri-time-line text-ocean" aria-hidden="true"></i>
+          <span id="av-top-clock">--:--:--</span>
+        </div>
+        <select id="tz-select" aria-label="Pilih zona waktu"
+          class="h-8 px-2.5 rounded-lg bg-oceanSurface border border-oceanLine text-xs font-semibold text-oceanInk cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean">
+          <option value="WIB">WIB</option>
+          <option value="WITA">WITA</option>
+          <option value="WIT">WIT</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- EXPANDABLE MODULE SHELF -->
+    <div id="av-module-shelf" class="hidden border-t border-oceanLine bg-oceanBg px-4 md:px-6 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="av-group-filters">
+          <button type="button" data-group="all"
+            class="av-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-ocean text-oceanSurface">Semua</button>
+          <button type="button" data-group="riset"
+            class="av-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-oceanSurface border border-oceanLine text-oceanInk hover:border-ocean">Riset</button>
+          <button type="button" data-group="waktu"
+            class="av-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-oceanSurface border border-oceanLine text-oceanInk hover:border-ocean">Waktu</button>
+          <button type="button" data-group="istilah"
+            class="av-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-oceanSurface border border-oceanLine text-oceanInk hover:border-ocean">Istilah</button>
+          <button type="button" data-group="keuangan"
+            class="av-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-oceanSurface border border-oceanLine text-oceanInk hover:border-ocean">Keuangan</button>
+        </div>
+        <button type="button" id="av-shelf-close"
+          class="text-xs font-medium text-oceanMuted hover:text-oceanInk inline-flex items-center gap-1">
+          <span>Tutup katalog</span>
+          <i class="ri-close-line" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+        {% for item in nav_items %}
+        {% set g = (item.group or "riset")|lower %}
+        <a href="{{ item.href }}" data-shelf-group="{{ g }}"
+          class="av-shelf-card rounded-xl border p-3 flex flex-col justify-between gap-1.5 transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean {{ 'bg-ocean text-oceanSurface border-ocean' if item.href == active_href else 'bg-oceanSurface text-oceanInk border-oceanLine hover:border-ocean/60' }}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-2 font-semibold text-xs">
+              <i class="{{ icon_map.get(item.href, 'ri-folder-line') }} text-base {{ 'text-oceanSurface' if item.href == active_href else 'text-ocean' }}"
+                aria-hidden="true"></i>
+              <span>{{ item.label }}</span>
+            </span>
+            <span
+              class="px-2 py-0.5 rounded-full text-[10px] font-mono {{ 'bg-oceanSurface/20 text-oceanSurface' if item.href == active_href else group_styles.get(g, 'bg-oceanMist text-oceanInk') }}">
+              {{ item.group }}
+            </span>
+          </div>
+          <p
+            class="text-xs leading-snug {{ 'text-oceanSurface/85' if item.href == active_href else 'text-oceanMuted' }}">
+            {{ item.desc or "Buka utilitas workspace." }}
+          </p>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </header>
+
+  <!-- COMMAND PALETTE -->
+  <div id="av-palette-backdrop"
+    class="fixed inset-0 z-50 hidden bg-oceanInk/35 backdrop-blur-[1px] px-4 pt-16 md:pt-24 justify-center items-start">
+    <div role="dialog" aria-modal="true" aria-label="Pencarian modul cepat"
+      class="w-full max-w-xl rounded-2xl bg-oceanSurface border border-oceanLine overflow-hidden">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-oceanLine bg-oceanBg">
+        <i class="ri-search-line text-ocean text-base" aria-hidden="true"></i>
+        <input type="text" id="av-palette-input" placeholder="Ketik nama modul atau rute (misal: sitasi, nilai, kas)..."
+          class="w-full bg-transparent text-sm text-oceanInk placeholder:text-oceanMuted focus:outline-none">
+        <button type="button" id="av-palette-close" aria-label="Tutup pencarian"
+          class="px-2 py-0.5 rounded-md bg-oceanSurface border border-oceanLine text-[11px] font-mono text-oceanMuted">ESC</button>
+      </div>
+      <ul id="av-palette-list" class="max-h-80 overflow-y-auto divide-y divide-oceanLine/60 text-xs">
+        {% for item in nav_items %}
+        <li>
+          <a href="{{ item.href }}"
+            data-search="{{ (item.label ~ ' ' ~ item.href ~ ' ' ~ (item.group or '') ~ ' ' ~ (item.desc or ''))|lower }}"
+            class="av-palette-item px-4 py-3 flex items-center justify-between gap-3 hover:bg-oceanBg">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <i class="{{ icon_map.get(item.href, 'ri-folder-line') }} text-base text-ocean shrink-0"
+                aria-hidden="true"></i>
+              <span class="font-semibold text-oceanInk truncate">{{ item.label }}</span>
+              <span class="text-oceanMuted truncate hidden sm:inline">{{ item.desc }}</span>
+            </span>
+            <span class="text-[11px] font-mono text-oceanMuted shrink-0">{{ item.href }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="w-full px-4 md:px-6 pt-4 md:pt-5">
+    <div class="mb-4 pb-2.5 border-b border-oceanLine flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-oceanMuted min-w-0">
+        <a href="/" class="hover:text-oceanInk inline-flex items-center gap-1 shrink-0">
+          <i class="ri-home-4-line" aria-hidden="true"></i>
+          <span>Beranda</span>
+        </a>
+        {% if active_href and active_href != "/" %}
+        <i class="ri-arrow-right-s-line shrink-0" aria-hidden="true"></i>
+        <span class="font-semibold text-oceanInk truncate">{{ title or active_href }}</span>
+        {% endif %}
+      </div>
+      <div class="flex items-center gap-3 font-mono text-[11px] text-oceanMuted shrink-0">
+        <span id="av-breadcrumb-tz">WIB</span>
+        <span class="hidden sm:inline text-oceanLine">|</span>
+        <span class="hidden sm:inline">Lokal &amp; Instan</span>
+      </div>
+    </div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER DESKTOP -->
+  <footer class="hidden md:block w-full px-6 mt-10">
+    <div class="pt-4 border-t border-oceanLine flex items-center justify-between text-xs text-oceanMuted">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-oceanInk">Avelia</span>
+        <span>Meja kerja digital untuk kebutuhan kuliah harian.</span>
+      </div>
+      <div class="flex items-center gap-4 text-xs">
+        <a href="/sitasi" class="hover:text-oceanInk">Sitasi</a>
+        <a href="/jadwal-ics" class="hover:text-oceanInk">Jadwal</a>
+        <a href="/patungan" class="hover:text-oceanInk">Kas</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOBILE BOTTOM DOCK -->
+  <nav aria-label="Pintasan bawah"
+    class="grid md:hidden fixed bottom-0 inset-x-0 z-30 h-14 pb-[env(safe-area-inset-bottom)] bg-oceanSurface/95 backdrop-blur-sm border-t border-oceanLine grid-cols-5 text-[11px] font-medium">
+    <a href="/" aria-label="Beranda"
+      class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean {{ 'bg-oceanSoft text-ocean font-semibold' if active_href == '/' else 'text-oceanMuted' }}">
+      <i class="ri-compass-3-line text-base leading-none" aria-hidden="true"></i>
+      <span class="truncate w-full text-center">Hub</span>
+    </a>
+    <a href="/sitasi" aria-label="Sitasi"
+      class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean {{ 'bg-oceanSoft text-ocean font-semibold' if active_href == '/sitasi' else 'text-oceanMuted' }}">
+      <i class="ri-double-quotes-r text-base leading-none" aria-hidden="true"></i>
+      <span class="truncate w-full text-center">Sitasi</span>
+    </a>
+    <a href="/jadwal-ics" aria-label="Jadwal"
+      class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean {{ 'bg-oceanSoft text-ocean font-semibold' if active_href == '/jadwal-ics' else 'text-oceanMuted' }}">
+      <i class="ri-calendar-event-line text-base leading-none" aria-hidden="true"></i>
+      <span class="truncate w-full text-center">Jadwal</span>
+    </a>
+    <a href="/patungan" aria-label="Kas"
+      class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean {{ 'bg-oceanSoft text-ocean font-semibold' if active_href == '/patungan' else 'text-oceanMuted' }}">
+      <i class="ri-wallet-3-line text-base leading-none" aria-hidden="true"></i>
+      <span class="truncate w-full text-center">Kas</span>
+    </a>
+    <button type="button" id="av-mobile-search" aria-label="Cari modul"
+      class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 text-oceanMuted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ocean">
+      <i class="ri-search-line text-base leading-none" aria-hidden="true"></i>
+      <span class="truncate w-full text-center">Cari</span>
+    </button>
+  </nav>
+
+  <script src="{{ url_for('static', filename='js/storage.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/runner.js') }}"></script>
+  <script>
+    (() => {
+      const tzMap = { WIB: "Asia/Jakarta", WITA: "Asia/Makassar", WIT: "Asia/Jayapura" };
+      const tzSelect = document.getElementById("tz-select");
+      const topClock = document.getElementById("av-top-clock");
+      const crumbTz = document.getElementById("av-breadcrumb-tz");
+
+      const syncTz = (code) => {
+        const zone = tzMap[code] || "Asia/Jakarta";
+        const timeStr = new Date().toLocaleTimeString("id-ID", {
+          timeZone: zone,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+        if (topClock) topClock.textContent = `${code} ${timeStr}`;
+        if (crumbTz) crumbTz.textContent = code;
+      };
+
+      const initialTz = window.AveliaStorage?.getTz?.() || "WIB";
+      if (tzSelect) {
+        tzSelect.value = initialTz;
+        tzSelect.addEventListener("change", () => {
+          window.AveliaStorage?.setTz?.(tzSelect.value);
+          syncTz(tzSelect.value);
+          window.dispatchEvent(new CustomEvent("avelia:tz-change", { detail: tzSelect.value }));
+        });
+      }
+      window.addEventListener("avelia:tz-change", (e) => {
+        const code = e.detail || window.AveliaStorage?.getTz?.() || "WIB";
+        if (tzSelect) tzSelect.value = code;
+        syncTz(code);
+      });
+      syncTz(initialTz);
+      setInterval(() => syncTz(window.AveliaStorage?.getTz?.() || tzSelect?.value || "WIB"), 1000);
+
+      const shelfToggle = document.getElementById("av-shelf-toggle");
+      const shelfClose = document.getElementById("av-shelf-close");
+      const shelfPanel = document.getElementById("av-module-shelf");
+      const setShelf = (open) => {
+        if (!shelfPanel || !shelfToggle) return;
+        shelfPanel.classList.toggle("hidden", !open);
+        shelfToggle.setAttribute("aria-expanded", String(open));
+      };
+      shelfToggle?.addEventListener("click", () => {
+        const isHidden = shelfPanel?.classList.contains("hidden");
+        setShelf(Boolean(isHidden));
+      });
+      shelfClose?.addEventListener("click", () => setShelf(false));
+
+      const filterBtns = Array.from(document.querySelectorAll(".av-filter-btn"));
+      const shelfCards = Array.from(document.querySelectorAll(".av-shelf-card"));
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const group = btn.dataset.group || "all";
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? "av-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-ocean text-oceanSurface"
+              : "av-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-oceanSurface border border-oceanLine text-oceanInk hover:border-ocean";
+          });
+          shelfCards.forEach((card) => {
+            const match = group === "all" || card.dataset.shelfGroup === group;
+            card.classList.toggle("hidden", !match);
+          });
+        });
+      });
+
+      const backdrop = document.getElementById("av-palette-backdrop");
+      const paletteInput = document.getElementById("av-palette-input");
+      const paletteItems = Array.from(document.querySelectorAll(".av-palette-item"));
+      const openPalette = () => {
+        if (!backdrop) return;
+        setShelf(false);
+        backdrop.classList.remove("hidden");
+        backdrop.classList.add("flex");
+        if (paletteInput) {
+          paletteInput.value = "";
+          paletteItems.forEach((el) => el.parentElement?.classList.remove("hidden"));
+          requestAnimationFrame(() => paletteInput.focus());
+        }
+      };
+      const closePalette = () => {
+        if (!backdrop) return;
+        backdrop.classList.add("hidden");
+        backdrop.classList.remove("flex");
+      };
+
+      document.getElementById("av-palette-open")?.addEventListener("click", openPalette);
+      document.getElementById("av-mobile-search")?.addEventListener("click", openPalette);
+      document.getElementById("av-palette-close")?.addEventListener("click", closePalette);
+      backdrop?.addEventListener("click", (e) => {
+        if (e.target === backdrop) closePalette();
+      });
+
+      paletteInput?.addEventListener("input", () => {
+        const q = paletteInput.value.trim().toLowerCase();
+        paletteItems.forEach((el) => {
+          const hay = el.dataset.search || "";
+          el.parentElement?.classList.toggle("hidden", q && !hay.includes(q));
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          openPalette();
+        } else if (e.key === "Escape") {
+          closePalette();
+          setShelf(false);
+        }
+      });
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>
